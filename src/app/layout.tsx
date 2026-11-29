@@ -1,5 +1,6 @@
 
 import type { Metadata } from "next";
+import FallingLeaves from "@/components/FallingLeaves";
 
 import "./globals.css";
 
@@ -16,7 +17,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body>{children}</body>
+      <body>
+        <FallingLeaves />
+
+        {children}
+      </body>
     </html>
   );
 }
