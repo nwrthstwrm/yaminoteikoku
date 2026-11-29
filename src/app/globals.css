@@ -4443,3 +4443,7 @@ body {
     display: none;
   }
 }
+
+html {
+  zoom: 0.8;
+}
