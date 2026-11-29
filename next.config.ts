@@ -1,18 +1,13 @@
 
 import type { NextConfig } from "next";
 
-const isProduction = process.env.NODE_ENV === "production";
-
 const nextConfig: NextConfig = {
   output: "export",
-
   trailingSlash: true,
-
+  basePath: "/yaminoteikoku",
   images: {
     unoptimized: true,
   },
-
-  basePath: isProduction ? "/yaminoteikoku" : "",
 };
 
 export default nextConfig;
