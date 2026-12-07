@@ -4424,8 +4424,6 @@ body {
   }
 }
 
-/* На телефонах уменьшаем количество видимых листьев */
-
 @media (max-width: 700px) {
   .falling-leaf:nth-child(n + 11) {
     display: none;
