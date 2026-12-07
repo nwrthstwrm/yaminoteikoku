@@ -20,8 +20,7 @@ export default function HomePage() {
         <div className="yami-nav__links">
           <Link href="/classes/">Классы</Link>
           <Link href="/races/">Расы</Link>
-          <Link href="/rules/">Правила</Link>
-          <Link href="/world/">Мир</Link>
+          <Link href="/calculator">Калькулятор характеристик</Link>
         </div>
       </nav>
 

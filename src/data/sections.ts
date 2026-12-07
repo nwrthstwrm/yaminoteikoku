@@ -73,4 +73,12 @@ export const sections: Section[] = [
     count: "Лор",
     href: "#lore",
   },
+  {
+    id: "calculator",
+    title: "Игровой калькулятор",
+    description: "Подсчёт характеристик, броски кубов, проверки и боевые расчёты.",
+    icon: "✦",
+    count: "Игровые инструменты",
+    href: "/calculator/",
+  },
 ];
