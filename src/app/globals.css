@@ -4436,8 +4436,6 @@ body {
   }
 }
 
-/* Учитываем настройку пользователя на уменьшение анимации */
-
 @media (prefers-reduced-motion: reduce) {
   .falling-leaves {
     display: none;
