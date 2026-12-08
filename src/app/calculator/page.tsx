@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 type Attribute = {
   key: string;
@@ -19,13 +19,29 @@ type RollEntry = {
   time: string;
 };
 
+const POINT_BUY_LIMIT = 27;
+const MIN_ATTRIBUTE = 8;
+const MAX_ATTRIBUTE = 15;
+
+// Стоимость достижения каждого значения характеристики
+const ATTRIBUTE_COSTS: Record<number, number> = {
+  8: 0,
+  9: 1,
+  10: 2,
+  11: 3,
+  12: 4,
+  13: 5,
+  14: 7,
+  15: 9,
+};
+
 const initialAttributes: Attribute[] = [
-  { key: "strength", name: "Сила", short: "СИЛ", value: 10 },
-  { key: "dexterity", name: "Ловкость", short: "ЛОВ", value: 10 },
-  { key: "constitution", name: "Телосложение", short: "ТЕЛ", value: 10 },
-  { key: "intelligence", name: "Интеллект", short: "ИНТ", value: 10 },
-  { key: "wisdom", name: "Мудрость", short: "МДР", value: 10 },
-  { key: "charisma", name: "Харизма", short: "ХАР", value: 10 },
+  { key: "strength", name: "Сила", short: "СИЛ", value: 8 },
+  { key: "dexterity", name: "Ловкость", short: "ЛОВ", value: 8 },
+  { key: "constitution", name: "Телосложение", short: "ТЕЛ", value: 8 },
+  { key: "intelligence", name: "Интеллект", short: "ИНТ", value: 8 },
+  { key: "wisdom", name: "Мудрость", short: "МДР", value: 8 },
+  { key: "charisma", name: "Харизма", short: "ХАР", value: 8 },
 ];
 
 const diceOptions = [4, 6, 8, 10, 12, 20, 100];
@@ -34,6 +50,17 @@ const modifier = (value: number) => Math.floor((value - 10) / 2);
 
 const formatBonus = (value: number) =>
   value >= 0 ? `+${value}` : `${value}`;
+
+function getAttributeCost(value: number) {
+  return ATTRIBUTE_COSTS[value] ?? 0;
+}
+
+function getSpentPoints(attributes: Attribute[]) {
+  return attributes.reduce(
+    (total, attribute) => total + getAttributeCost(attribute.value),
+    0
+  );
+}
 
 function rollDie(sides: number) {
   return Math.floor(Math.random() * sides) + 1;
@@ -71,12 +98,8 @@ function parseDamageFormula(formula: string) {
 
 export default function CalculatorPage() {
   const [activeTab, setActiveTab] = useState("stats");
-
-  const [attributes, setAttributes] =
-    useState<Attribute[]>(initialAttributes);
-
+  const [attributes, setAttributes] = useState<Attribute[]>(initialAttributes);
   const [proficiency, setProficiency] = useState(2);
-
   const [history, setHistory] = useState<RollEntry[]>([]);
 
   const [diceCount, setDiceCount] = useState(1);
@@ -98,16 +121,51 @@ export default function CalculatorPage() {
   const [lastResult, setLastResult] = useState<number | null>(null);
   const [lastDetails, setLastDetails] = useState("");
 
-  const attributeModifiers = useMemo(
-    () =>
-      Object.fromEntries(
-        attributes.map((attribute) => [
-          attribute.key,
-          modifier(attribute.value),
-        ])
-      ),
-    [attributes]
-  );
+  // Расход и остаток очков распределения
+  const spentPoints = getSpentPoints(attributes);
+  const remainingPoints = POINT_BUY_LIMIT - spentPoints;
+
+  // Изменение характеристики с проверкой общего лимита
+  const updateAttribute = (key: string, requestedValue: number) => {
+    setAttributes((previous) => {
+      const currentAttribute = previous.find(
+        (attribute) => attribute.key === key
+      );
+
+      if (!currentAttribute) return previous;
+
+      const otherAttributesCost = previous
+        .filter((attribute) => attribute.key !== key)
+        .reduce(
+          (total, attribute) =>
+            total + getAttributeCost(attribute.value),
+          0
+        );
+
+      // Максимальная стоимость, которую можно потратить на эту характеристику
+      const availableForAttribute = POINT_BUY_LIMIT - otherAttributesCost;
+
+      // Ограничиваем значение допустимым диапазоном
+      let nextValue = Math.max(
+        MIN_ATTRIBUTE,
+        Math.min(MAX_ATTRIBUTE, Math.floor(requestedValue))
+      );
+
+      // Если очков не хватает, находим максимальное доступное значение
+      while (
+        nextValue > MIN_ATTRIBUTE &&
+        getAttributeCost(nextValue) > availableForAttribute
+      ) {
+        nextValue -= 1;
+      }
+
+      return previous.map((attribute) =>
+        attribute.key === key
+          ? { ...attribute, value: nextValue }
+          : attribute
+      );
+    });
+  };
 
   const addHistory = (
     title: string,
@@ -132,31 +190,23 @@ export default function CalculatorPage() {
     setLastDetails(details);
   };
 
-  const updateAttribute = (key: string, value: number) => {
-    setAttributes((previous) =>
-      previous.map((attribute) =>
-        attribute.key === key
-          ? {
-              ...attribute,
-              value: Math.max(1, Math.min(30, value)),
-            }
-          : attribute
-      )
-    );
-  };
-
   const rollCustomDice = () => {
     const count = Math.max(1, Math.min(30, diceCount));
     const rolls = rollDice(count, diceSides);
-    const total = rolls.reduce((sum, value) => sum + value, 0) + diceBonus;
+    const total =
+      rolls.reduce((sum, value) => sum + value, 0) + diceBonus;
 
-    const formula = `${count}d${diceSides}${diceBonus ? formatBonus(diceBonus) : ""}`;
+    const formula = `${count}d${diceSides}${
+      diceBonus ? formatBonus(diceBonus) : ""
+    }`;
 
     addHistory(
       "Бросок кубиков",
       formula,
       total,
-      `Выпало: ${rolls.join(", ")}${diceBonus ? `; бонус: ${formatBonus(diceBonus)}` : ""}`
+      `Выпало: ${rolls.join(", ")}${
+        diceBonus ? `; бонус: ${formatBonus(diceBonus)}` : ""
+      }`
     );
   };
 
@@ -205,11 +255,13 @@ export default function CalculatorPage() {
 
   const rollAttack = () => {
     const first = rollDie(20);
-    const natural = rollMode === "advantage"
-      ? Math.max(first, rollDie(20))
-      : rollMode === "disadvantage"
-        ? Math.min(first, rollDie(20))
-        : first;
+
+    const natural =
+      rollMode === "advantage"
+        ? Math.max(first, rollDie(20))
+        : rollMode === "disadvantage"
+          ? Math.min(first, rollDie(20))
+          : first;
 
     const total = natural + attackBonus;
     const critical = natural === 20;
@@ -221,25 +273,28 @@ export default function CalculatorPage() {
       `d20 ${formatBonus(attackBonus)}`,
       total,
       `Выпало: ${natural} | КД цели: ${targetAC} | ` +
-      (critical
-        ? "Критический успех"
-        : fumble
-          ? "Критическая неудача"
-          : hit
-            ? "Попадание"
-            : "Промах")
+        (critical
+          ? "Критический успех"
+          : fumble
+            ? "Критическая неудача"
+            : hit
+              ? "Попадание"
+              : "Промах")
     );
   };
 
   const rollDamage = () => {
     try {
       const parsed = parseDamageFormula(damageFormula);
-      const count = damageResistance === "vulnerable"
-        ? parsed.count * 2
-        : parsed.count;
+
+      const count =
+        damageResistance === "vulnerable"
+          ? parsed.count * 2
+          : parsed.count;
 
       const rolls = rollDice(count, parsed.sides);
-      const raw = rolls.reduce((sum, value) => sum + value, 0) + parsed.bonus;
+      const raw =
+        rolls.reduce((sum, value) => sum + value, 0) + parsed.bonus;
 
       let finalDamage = Math.max(0, raw);
 
@@ -256,13 +311,15 @@ export default function CalculatorPage() {
         damageFormula,
         finalDamage,
         `Кости: ${rolls.join(", ")} | Исходный урон: ${raw} | ` +
-        `Тип воздействия: ${damageResistance === "normal"
-          ? "обычный"
-          : damageResistance === "resistant"
-            ? "сопротивление"
-            : damageResistance === "vulnerable"
-              ? "уязвимость"
-              : "иммунитет"}`
+          `Тип воздействия: ${
+            damageResistance === "normal"
+              ? "обычный"
+              : damageResistance === "resistant"
+                ? "сопротивление"
+                : damageResistance === "vulnerable"
+                  ? "уязвимость"
+                  : "иммунитет"
+          }`
       );
     } catch (error) {
       setLastResult(null);
@@ -278,6 +335,10 @@ export default function CalculatorPage() {
     setLastDetails("");
   };
 
+  const resetAttributes = () => {
+    setAttributes(initialAttributes.map((attribute) => ({ ...attribute })));
+  };
+
   const tabs = [
     { id: "stats", label: "Характеристики" },
     { id: "dice", label: "Кубики" },
@@ -286,291 +347,381 @@ export default function CalculatorPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#11100f] text-[#e8dfd1] px-4 py-10 md:px-8">
-      <div className="mx-auto max-w-6xl">
+    <main className="calc-page">
+      <div className="calc-container">
+        <header className="calc-header">
+          <div className="calc-eyebrow">Yami no Teikoku</div>
 
-        <header className="mb-9 border-b border-[#76604b]/30 pb-7">
-          <div className="text-xs uppercase tracking-[0.35em] text-[#a88b67] mb-3">
-            Yami no Teikoku
-          </div>
+          <h1 className="calc-title">Игровой калькулятор</h1>
 
-          <h1 className="text-3xl md:text-5xl font-serif tracking-wide">
-            Игровой калькулятор
-          </h1>
-
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[#a69a89]">
+          <p className="calc-description">
             Инструменты для расчёта характеристик, проверок,
             бросков кубиков и боевых действий. Пусть случай
             решает лишь то, что не подвластно вашей воле.
           </p>
         </header>
 
-        <nav className="mb-8 flex flex-wrap gap-2 border-b border-[#76604b]/30 pb-4">
+        <nav className="calc-tabs">
           {tabs.map((tab) => (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-3 text-xs md:text-sm tracking-wide transition border ${
-                activeTab === tab.id
-                  ? "bg-[#493629] border-[#9d7956] text-[#f0dfc7]"
-                  : "bg-[#1a1816] border-[#3b322b] text-[#a69a89] hover:border-[#8c7054]"
-              }`}
+              className={`calc-tab ${activeTab === tab.id ? "active" : ""}`}
             >
               {tab.label}
             </button>
           ))}
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-7">
-
-          <section className="min-w-0">
-
+        <div className="calc-layout">
+          <section className="calc-main">
             {activeTab === "stats" && (
-              <div>
-                <div className="flex flex-wrap justify-between gap-3 mb-5">
-                  <div>
-                    <h2 className="text-xl font-serif">Основные характеристики</h2>
-                    <p className="text-xs text-[#8e8172] mt-2">
-                      Изменяйте значения, чтобы автоматически пересчитать модификаторы.
-                    </p>
-                  </div>
+              <div className="calc-panel">
+                <div className="calc-section-header">
+                  <h2 className="calc-section-title">
+                    Основные характеристики
+                  </h2>
 
-                  <div className="flex items-center gap-3 text-sm">
-                    <label htmlFor="proficiency" className="text-[#b5a48e]">
-                      Бонус мастерства
-                    </label>
-                    <input
-                      id="proficiency"
-                      type="number"
-                      min={0}
-                      max={20}
-                      value={proficiency}
-                      onChange={(e) =>
-                        setProficiency(Math.max(0, Number(e.target.value) || 0))
-                      }
-                      className="w-16 bg-[#211d19] border border-[#594637] px-2 py-2 text-center"
-                    />
-                  </div>
+                  <p className="calc-section-description">
+                    Распределите очки между шестью характеристиками.
+                    Каждое повышение расходует часть общего запаса.
+                  </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="calc-field">
+                  <span className="calc-label">
+                    Очки распределения
+                  </span>
+
+                  <div className="calc-points-summary">
+                    <strong>
+                      Осталось: {remainingPoints} / {POINT_BUY_LIMIT}
+                    </strong>
+                    <span>
+                      Потрачено: {spentPoints} / {POINT_BUY_LIMIT}
+                    </span>
+                  </div>
+
+                  <div
+                    className="calc-points-progress"
+                    role="progressbar"
+                    aria-valuenow={spentPoints}
+                    aria-valuemin={0}
+                    aria-valuemax={POINT_BUY_LIMIT}
+                    aria-label="Потраченные очки характеристик"
+                  >
+                    <div
+                      className="calc-points-progress-fill"
+                      style={{
+                        width: `${(spentPoints / POINT_BUY_LIMIT) * 100}%`,
+                      }}
+                    />
+                  </div>
+
+                  <p className="calc-section-description">
+                    Начальное значение — 8. Минимум — 8, максимум — 15.
+                    Стоимость повышения зависит от итогового значения.
+                  </p>
+                </div>
+
+                <div className="calc-field">
+                  <label className="calc-label" htmlFor="proficiency">
+                    Бонус мастерства
+                  </label>
+                  <input
+                    id="proficiency"
+                    type="number"
+                    min={0}
+                    max={20}
+                    value={proficiency}
+                    onChange={(e) =>
+                      setProficiency(
+                        Math.max(0, Number(e.target.value) || 0)
+                      )
+                    }
+                    className="calc-input"
+                  />
+                </div>
+
+                <div className="calc-attributes">
                   {attributes.map((attribute) => {
                     const mod = modifier(attribute.value);
+                    const currentCost = getAttributeCost(attribute.value);
+                    const otherCost = spentPoints - currentCost;
+                    const canIncrease =
+                      attribute.value < MAX_ATTRIBUTE &&
+                      otherCost +
+                        getAttributeCost(attribute.value + 1) <=
+                        POINT_BUY_LIMIT;
 
                     return (
-                      <div
-                        key={attribute.key}
-                        className="border border-[#493a2e] bg-[#191715] p-5"
-                      >
-                        <div className="flex items-center justify-between mb-4">
-                          <div>
-                            <div className="text-xs tracking-[0.2em] text-[#a88b67]">
-                              {attribute.short}
-                            </div>
-                            <div className="mt-1 font-serif text-lg">
-                              {attribute.name}
-                            </div>
-                          </div>
-
-                          <div className="text-3xl font-serif text-[#d3b28a]">
-                            {formatBonus(mod)}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-[#8e8172]">
-                            Значение
+                      <div key={attribute.key} className="calc-attribute">
+                        <div className="calc-attribute-info">
+                          <span className="calc-attribute-short">
+                            {attribute.short}
                           </span>
 
-                          <div className="flex items-center gap-3">
-                            <button
-                              onClick={() =>
-                                updateAttribute(attribute.key, attribute.value - 1)
-                              }
-                              className="w-8 h-8 border border-[#594637] hover:bg-[#493629]"
-                            >
-                              −
-                            </button>
+                          <span className="calc-attribute-name">
+                            {attribute.name}
+                          </span>
 
-                            <input
-                              type="number"
-                              min={1}
-                              max={30}
-                              value={attribute.value}
-                              onChange={(e) =>
-                                updateAttribute(
-                                  attribute.key,
-                                  Number(e.target.value) || 1
-                                )
-                              }
-                              className="w-12 bg-transparent text-center text-lg"
-                            />
-
-                            <button
-                              onClick={() =>
-                                updateAttribute(attribute.key, attribute.value + 1)
-                              }
-                              className="w-8 h-8 border border-[#594637] hover:bg-[#493629]"
-                            >
-                              +
-                            </button>
+                          <div className="calc-modifier">
+                            Модификатор
+                            <strong>{formatBonus(mod)}</strong>
                           </div>
+
+                          <span className="calc-attribute-cost">
+                            Стоимость: {currentCost} очк.
+                          </span>
+                        </div>
+
+                        <div className="calc-attribute-controls">
+                          <button
+                            onClick={() =>
+                              updateAttribute(
+                                attribute.key,
+                                attribute.value - 1
+                              )
+                            }
+                            disabled={attribute.value <= MIN_ATTRIBUTE}
+                            className="calc-icon-button"
+                            aria-label={`Уменьшить ${attribute.name}`}
+                          >
+                            −
+                          </button>
+
+                          <input
+                            type="number"
+                            min={MIN_ATTRIBUTE}
+                            max={MAX_ATTRIBUTE}
+                            value={attribute.value}
+                            onChange={(e) => {
+                              const value = Number(e.target.value);
+
+                              if (e.target.value !== "") {
+                                updateAttribute(attribute.key, value);
+                              }
+                            }}
+                            className="calc-input"
+                            aria-label={attribute.name}
+                          />
+
+                          <button
+                            onClick={() =>
+                              updateAttribute(
+                                attribute.key,
+                                attribute.value + 1
+                              )
+                            }
+                            disabled={!canIncrease}
+                            className="calc-icon-button"
+                            aria-label={`Увеличить ${attribute.name}`}
+                          >
+                            +
+                          </button>
                         </div>
                       </div>
                     );
                   })}
                 </div>
 
-                <div className="mt-5 border border-[#493a2e] bg-[#191715] p-5">
-                  <h3 className="font-serif text-lg mb-3">
+                <button
+                  onClick={resetAttributes}
+                  className="calc-button secondary full"
+                >
+                  Сбросить распределение
+                </button>
+
+                <div className="calc-table-wrap">
+                  <h3 className="calc-section-title">
+                    Стоимость характеристик
+                  </h3>
+
+                  <table className="calc-table">
+                    <thead>
+                      <tr>
+                        <th>Значение</th>
+                        <th>Стоимость</th>
+                        <th>Модификатор</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(ATTRIBUTE_COSTS).map(
+                        ([value, cost]) => (
+                          <tr key={value}>
+                            <td>{value}</td>
+                            <td>{cost}</td>
+                            <td>{formatBonus(modifier(Number(value)))}</td>
+                          </tr>
+                        )
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="calc-table-wrap">
+                  <h3 className="calc-section-title">
                     Таблица модификаторов
                   </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                    {attributes.map((attribute) => (
-                      <div key={attribute.key} className="text-sm">
-                        <span className="text-[#a69a89]">
-                          {attribute.name}
-                        </span>
-                        <span className="float-right text-[#d3b28a]">
-                          {formatBonus(modifier(attribute.value))}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
+
+                  <table className="calc-table">
+                    <thead>
+                      <tr>
+                        <th>Характеристика</th>
+                        <th>Значение</th>
+                        <th>Модификатор</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {attributes.map((attribute) => (
+                        <tr key={attribute.key}>
+                          <td>{attribute.name}</td>
+                          <td>{attribute.value}</td>
+                          <td>
+                            {formatBonus(modifier(attribute.value))}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
 
             {activeTab === "dice" && (
-              <div className="border border-[#493a2e] bg-[#191715] p-5 md:p-7">
-                <h2 className="font-serif text-2xl mb-2">Бросок кубиков</h2>
-                <p className="text-sm text-[#8e8172] mb-7">
+              <div className="calc-panel">
+                <h2 className="calc-section-title">Бросок кубиков</h2>
+                <p className="calc-section-description">
                   Выберите тип кубика и количество бросков.
                 </p>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+                <div className="calc-dice-options">
                   {diceOptions.map((sides) => (
                     <button
                       key={sides}
                       onClick={() => setDiceSides(sides)}
-                      className={`p-4 border transition ${
-                        diceSides === sides
-                          ? "border-[#bd9466] bg-[#493629] text-[#f0dfc7]"
-                          : "border-[#493a2e] bg-[#211d19] text-[#b5a48e] hover:border-[#8c7054]"
+                      className={`calc-dice-option ${
+                        diceSides === sides ? "active" : ""
                       }`}
                     >
-                      <div className="text-2xl font-serif">d{sides}</div>
-                      <div className="text-[10px] uppercase tracking-widest mt-1">
-                        Кубик
-                      </div>
+                      <span className="calc-dice-symbol">d{sides}</span>
+                      <span className="calc-dice-caption">Кубик</span>
                     </button>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                  <label className="text-sm text-[#b5a48e]">
-                    Количество кубиков
+                <div className="calc-form">
+                  <label className="calc-field">
+                    <span className="calc-label">Количество кубиков</span>
                     <input
                       type="number"
                       min={1}
                       max={30}
                       value={diceCount}
                       onChange={(e) =>
-                        setDiceCount(Math.max(1, Math.min(30, Number(e.target.value) || 1)))
+                        setDiceCount(
+                          Math.max(
+                            1,
+                            Math.min(30, Number(e.target.value) || 1)
+                          )
+                        )
                       }
-                      className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
+                      className="calc-input"
                     />
                   </label>
 
-                  <label className="text-sm text-[#b5a48e]">
-                    Дополнительный бонус
+                  <label className="calc-field">
+                    <span className="calc-label">Дополнительный бонус</span>
                     <input
                       type="number"
                       value={diceBonus}
-                      onChange={(e) => setDiceBonus(Number(e.target.value) || 0)}
-                      className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
+                      onChange={(e) =>
+                        setDiceBonus(Number(e.target.value) || 0)
+                      }
+                      className="calc-input"
                     />
                   </label>
-                </div>
 
-                <button
-                  onClick={rollCustomDice}
-                  className="w-full bg-[#725039] hover:bg-[#896345] text-[#fff0dc] py-4 tracking-widest uppercase text-sm transition"
-                >
-                  Бросить кубики
-                </button>
+                  <button
+                    onClick={rollCustomDice}
+                    className="calc-button full"
+                  >
+                    Бросить кубики
+                  </button>
+                </div>
               </div>
             )}
 
             {activeTab === "checks" && (
-              <div className="border border-[#493a2e] bg-[#191715] p-5 md:p-7">
-                <h2 className="font-serif text-2xl mb-2">
+              <div className="calc-panel">
+                <h2 className="calc-section-title">
                   Проверка характеристики
                 </h2>
-                <p className="text-sm text-[#8e8172] mb-7">
-                  Бросок d20 с учётом характеристики, мастерства и дополнительных бонусов.
+
+                <p className="calc-section-description">
+                  Бросок d20 с учётом характеристики, мастерства и
+                  дополнительных бонусов.
                 </p>
 
-                <div className="space-y-5">
-                  <label className="block text-sm text-[#b5a48e]">
-                    Характеристика
+                <div className="calc-form">
+                  <label className="calc-field full">
+                    <span className="calc-label">Характеристика</span>
                     <select
                       value={checkAttribute}
                       onChange={(e) => setCheckAttribute(e.target.value)}
-                      className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
+                      className="calc-select"
                     >
                       {attributes.map((attribute) => (
                         <option key={attribute.key} value={attribute.key}>
-                          {attribute.name} ({formatBonus(modifier(attribute.value))})
+                          {attribute.name} (
+                          {formatBonus(modifier(attribute.value))})
                         </option>
                       ))}
                     </select>
                   </label>
 
-                  <div className="flex items-center justify-between gap-3 border border-[#493a2e] p-4">
-                    <div>
-                      <div className="text-sm">Владение навыком</div>
-                      <div className="text-xs text-[#8e8172] mt-1">
-                        Добавить бонус мастерства
-                      </div>
-                    </div>
+                  <label className="calc-checkbox full">
                     <input
                       type="checkbox"
                       checked={checkProficient}
-                      onChange={(e) => setCheckProficient(e.target.checked)}
-                      className="h-5 w-5 accent-[#a77b51]"
+                      onChange={(e) =>
+                        setCheckProficient(e.target.checked)
+                      }
                     />
-                  </div>
+                    Владение навыком — добавить бонус мастерства
+                  </label>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label className="text-sm text-[#b5a48e]">
-                      Дополнительный бонус
-                      <input
-                        type="number"
-                        value={checkBonus}
-                        onChange={(e) => setCheckBonus(Number(e.target.value) || 0)}
-                        className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
-                      />
-                    </label>
+                  <label className="calc-field">
+                    <span className="calc-label">Дополнительный бонус</span>
+                    <input
+                      type="number"
+                      value={checkBonus}
+                      onChange={(e) =>
+                        setCheckBonus(Number(e.target.value) || 0)
+                      }
+                      className="calc-input"
+                    />
+                  </label>
 
-                    <label className="text-sm text-[#b5a48e]">
-                      Сложность проверки
-                      <input
-                        type="number"
-                        min={1}
-                        value={difficulty}
-                        onChange={(e) => setDifficulty(Math.max(1, Number(e.target.value) || 1))}
-                        className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
-                      />
-                    </label>
-                  </div>
+                  <label className="calc-field">
+                    <span className="calc-label">Сложность проверки</span>
+                    <input
+                      type="number"
+                      min={1}
+                      value={difficulty}
+                      onChange={(e) =>
+                        setDifficulty(
+                          Math.max(1, Number(e.target.value) || 1)
+                        )
+                      }
+                      className="calc-input"
+                    />
+                  </label>
 
-                  <div>
-                    <div className="text-sm text-[#b5a48e] mb-2">
-                      Условия броска
-                    </div>
+                  <div className="calc-field full">
+                    <span className="calc-label">Условия броска</span>
 
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="calc-mode-options">
                       {[
                         { id: "normal", label: "Обычный" },
                         { id: "advantage", label: "Преимущество" },
@@ -579,10 +730,8 @@ export default function CalculatorPage() {
                         <button
                           key={mode.id}
                           onClick={() => setRollMode(mode.id)}
-                          className={`px-2 py-3 text-xs border ${
-                            rollMode === mode.id
-                              ? "border-[#bd9466] bg-[#493629]"
-                              : "border-[#493a2e] bg-[#211d19]"
+                          className={`calc-mode-button ${
+                            rollMode === mode.id ? "active" : ""
                           }`}
                         >
                           {mode.label}
@@ -591,10 +740,7 @@ export default function CalculatorPage() {
                     </div>
                   </div>
 
-                  <button
-                    onClick={rollCheck}
-                    className="w-full bg-[#725039] hover:bg-[#896345] py-4 text-sm uppercase tracking-widest"
-                  >
+                  <button onClick={rollCheck} className="calc-button full">
                     Совершить проверку
                   </button>
                 </div>
@@ -602,79 +748,92 @@ export default function CalculatorPage() {
             )}
 
             {activeTab === "combat" && (
-              <div className="border border-[#493a2e] bg-[#191715] p-5 md:p-7">
-                <h2 className="font-serif text-2xl mb-2">
-                  Боевые расчёты
-                </h2>
-                <p className="text-sm text-[#8e8172] mb-7">
+              <div className="calc-panel">
+                <h2 className="calc-section-title">Боевые расчёты</h2>
+
+                <p className="calc-section-description">
                   Определение попадания и расчёт нанесённого урона.
                 </p>
 
-                <div className="space-y-5">
-                  <div className="border-b border-[#493a2e] pb-5">
-                    <h3 className="font-serif text-lg mb-4">Проверка атаки</h3>
+                <div className="calc-combat-section">
+                  <h3 className="calc-section-title">Проверка атаки</h3>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <label className="text-sm text-[#b5a48e]">
-                        Бонус атаки
-                        <input
-                          type="number"
-                          value={attackBonus}
-                          onChange={(e) => setAttackBonus(Number(e.target.value) || 0)}
-                          className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
-                        />
-                      </label>
+                  <div className="calc-form">
+                    <label className="calc-field">
+                      <span className="calc-label">Бонус атаки</span>
+                      <input
+                        type="number"
+                        value={attackBonus}
+                        onChange={(e) =>
+                          setAttackBonus(Number(e.target.value) || 0)
+                        }
+                        className="calc-input"
+                      />
+                    </label>
 
-                      <label className="text-sm text-[#b5a48e]">
-                        Класс защиты цели
-                        <input
-                          type="number"
-                          min={0}
-                          value={targetAC}
-                          onChange={(e) => setTargetAC(Math.max(0, Number(e.target.value) || 0))}
-                          className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
-                        />
-                      </label>
-                    </div>
+                    <label className="calc-field">
+                      <span className="calc-label">Класс защиты цели</span>
+                      <input
+                        type="number"
+                        min={0}
+                        value={targetAC}
+                        onChange={(e) =>
+                          setTargetAC(
+                            Math.max(0, Number(e.target.value) || 0)
+                          )
+                        }
+                        className="calc-input"
+                      />
+                    </label>
 
                     <button
                       onClick={rollAttack}
-                      className="w-full mt-4 bg-[#725039] hover:bg-[#896345] py-3 text-sm uppercase tracking-widest"
+                      className="calc-button full"
                     >
                       Бросить атаку
                     </button>
                   </div>
+                </div>
 
-                  <div>
-                    <h3 className="font-serif text-lg mb-4">Расчёт урона</h3>
+                <div className="calc-combat-section">
+                  <h3 className="calc-section-title">Расчёт урона</h3>
 
-                    <label className="block text-sm text-[#b5a48e]">
-                      Формула урона
+                  <div className="calc-form">
+                    <label className="calc-field full">
+                      <span className="calc-label">Формула урона</span>
                       <input
                         value={damageFormula}
                         onChange={(e) => setDamageFormula(e.target.value)}
                         placeholder="Например: 2d6+3"
-                        className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
+                        className="calc-input"
                       />
                     </label>
 
-                    <label className="block mt-4 text-sm text-[#b5a48e]">
-                      Состояние цели
+                    <label className="calc-field full">
+                      <span className="calc-label">Состояние цели</span>
                       <select
                         value={damageResistance}
-                        onChange={(e) => setDamageResistance(e.target.value)}
-                        className="mt-2 w-full bg-[#211d19] border border-[#594637] p-3"
+                        onChange={(e) =>
+                          setDamageResistance(e.target.value)
+                        }
+                        className="calc-select"
                       >
                         <option value="normal">Обычный урон</option>
-                        <option value="resistant">Сопротивление — половина урона</option>
-                        <option value="vulnerable">Уязвимость — двойной урон</option>
-                        <option value="immune">Иммунитет — урон отсутствует</option>
+                        <option value="resistant">
+                          Сопротивление — половина урона
+                        </option>
+                        <option value="vulnerable">
+                          Уязвимость — двойной урон
+                        </option>
+                        <option value="immune">
+                          Иммунитет — урон отсутствует
+                        </option>
                       </select>
                     </label>
 
                     <button
                       onClick={rollDamage}
-                      className="w-full mt-4 border border-[#9d7956] hover:bg-[#493629] py-3 text-sm uppercase tracking-widest"
+                      className="calc-button secondary full"
                     >
                       Рассчитать урон
                     </button>
@@ -682,61 +841,67 @@ export default function CalculatorPage() {
                 </div>
               </div>
             )}
-
           </section>
 
-          <aside className="border border-[#493a2e] bg-[#191715] p-5 h-fit">
-            <div className="flex justify-between items-center mb-5">
-              <h2 className="font-serif text-xl">Последний результат</h2>
-              <span className="text-xs text-[#8e8172]">DICE</span>
+          <aside className="calc-sidebar">
+            <div className="calc-card">
+              <div className="calc-card-heading">
+                <h2 className="calc-card-title">Последний результат</h2>
+                <span className="calc-last-result-label">DICE</span>
+              </div>
+
+              <div className="calc-last-result">
+                <div className="calc-result-label">
+                  Выпавшее значение
+                </div>
+
+                <div className="calc-last-result-value">
+                  {lastResult === null ? "—" : lastResult}
+                </div>
+              </div>
+
+              <p className="calc-last-result-details">
+                {lastDetails ||
+                  "Здесь появится результат вашего следующего броска."}
+              </p>
             </div>
 
-            <div className="min-h-28 border border-[#594637] bg-[#211d19] flex flex-col justify-center items-center p-4">
-              <div className="text-xs uppercase tracking-widest text-[#a88b67]">
-                Выпавшее значение
-              </div>
-              <div className="text-5xl font-serif text-[#d3b28a] mt-2">
-                {lastResult === null ? "—" : lastResult}
-              </div>
-            </div>
+            <div className="calc-card">
+              <div className="calc-history-heading">
+                <h3 className="calc-card-title">История бросков</h3>
 
-            <p className="text-xs leading-6 text-[#a69a89] mt-4 break-words">
-              {lastDetails || "Здесь появится результат вашего следующего броска."}
-            </p>
-
-            <div className="border-t border-[#493a2e] mt-6 pt-5">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-serif text-lg">История бросков</h3>
                 <button
                   onClick={clearHistory}
-                  className="text-xs text-[#a88b67] hover:text-[#e8dfd1]"
+                  className="calc-clear-button"
                 >
                   Очистить
                 </button>
               </div>
 
               {history.length === 0 ? (
-                <p className="text-xs text-[#766b5e] leading-6">
+                <p className="calc-empty">
                   Пока здесь ничего нет. Совершите первый бросок.
                 </p>
               ) : (
-                <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1">
+                <div className="calc-history">
                   {history.map((entry) => (
-                    <div
-                      key={entry.id}
-                      className="border-b border-[#493a2e] pb-3"
-                    >
-                      <div className="flex justify-between gap-3">
-                        <span className="text-sm">{entry.title}</span>
-                        <span className="text-lg font-serif text-[#d3b28a]">
-                          {entry.result}
-                        </span>
+                    <div key={entry.id} className="calc-history-item">
+                      <div className="calc-history-info">
+                        <div className="calc-history-name">
+                          {entry.title}
+                        </div>
+
+                        <div className="calc-history-formula">
+                          {entry.formula} · {entry.time}
+                        </div>
+
+                        <div className="calc-history-details">
+                          {entry.details}
+                        </div>
                       </div>
-                      <div className="text-xs text-[#a88b67] mt-1">
-                        {entry.formula} · {entry.time}
-                      </div>
-                      <div className="text-xs text-[#766b5e] mt-1 break-words">
-                        {entry.details}
+
+                      <div className="calc-history-result">
+                        {entry.result}
                       </div>
                     </div>
                   ))}
@@ -744,13 +909,10 @@ export default function CalculatorPage() {
               )}
             </div>
           </aside>
-
         </div>
 
-        <footer className="mt-12 pt-5 border-t border-[#493a2e] text-center">
-          <p className="text-[10px] uppercase tracking-[0.35em] text-[#766b5e]">
-            Yami no Teikoku · Империя Тьмы
-          </p>
+        <footer className="calc-footer">
+          Yami no Teikoku · Империя Тьмы
         </footer>
       </div>
     </main>
