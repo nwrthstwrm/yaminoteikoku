@@ -3301,3 +3301,451 @@ body {
     font-size: 13px;
   }
 }
+
+/* =========================================
+   КАЛЬКУЛЯТОР
+   ========================================= */
+
+.calc-page {
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: 90px;
+  overflow: hidden;
+
+  color: var(--yami-text);
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(91, 24, 34, 0.13),
+      transparent 55%
+    ),
+    var(--yami-bg);
+
+  font-family:
+    "Yu Mincho",
+    "Hiragino Mincho ProN",
+    "Noto Serif",
+    Georgia,
+    serif;
+}
+
+.calc-page *,
+.calc-page *::before,
+.calc-page *::after {
+  box-sizing: border-box;
+}
+
+/* Панель */
+
+.calc-panel {
+  position: relative;
+
+  padding: 30px;
+
+  border: 1px solid var(--yami-border);
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(35, 22, 27, 0.65),
+      rgba(14, 11, 14, 0.85)
+    );
+}
+
+.calc-section-header {
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--yami-border);
+}
+
+.calc-section-title {
+  margin: 0;
+
+  color: var(--yami-paper);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.calc-section-description {
+  margin: 12px 0 0;
+
+  color: var(--yami-muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* Сводка: очки + мастерство */
+
+.calc-summary-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 14px;
+
+  margin-bottom: 28px;
+}
+
+.calc-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 20px;
+
+  border: 1px solid var(--yami-border);
+  background: rgba(9, 8, 10, 0.45);
+}
+
+.calc-label {
+  color: #a69a96;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.calc-points-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.calc-points-summary strong {
+  color: var(--yami-paper);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.calc-points-summary span {
+  color: #827476;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+.calc-points-progress {
+  height: 6px;
+  margin-top: 6px;
+
+  background: rgba(140, 37, 46, 0.15);
+  overflow: hidden;
+}
+
+.calc-points-progress-fill {
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    var(--yami-red),
+    var(--yami-red-bright)
+  );
+  transition: width 0.3s ease;
+}
+
+.calc-summary-card .calc-section-description {
+  margin: 4px 0 0;
+  font-size: 11px;
+}
+
+/* Карточки характеристик */
+
+.calc-attributes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.calc-attribute {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+
+  min-width: 0;
+  padding: 20px;
+
+  border: 1px solid var(--yami-border);
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(25, 16, 21, 0.85),
+      rgba(12, 10, 13, 0.9)
+    );
+
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.calc-attribute:hover {
+  border-color: var(--yami-border-red);
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(55, 25, 32, 0.35),
+      rgba(14, 11, 14, 0.9)
+    );
+}
+
+.calc-attribute-info {
+  min-width: 0;
+}
+
+.calc-attribute-short {
+  display: block;
+  margin-bottom: 6px;
+
+  color: #a3484e;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+}
+
+.calc-attribute-name {
+  display: block;
+  color: var(--yami-paper);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.calc-modifier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-top: 14px;
+  padding-top: 10px;
+
+  border-top: 1px solid var(--yami-border);
+
+  color: var(--yami-muted);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.calc-modifier strong {
+  color: var(--yami-red-bright);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.calc-attribute-cost {
+  display: block;
+  margin-top: 8px;
+
+  color: #827476;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+
+.calc-attribute-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.calc-icon-button {
+  display: grid;
+  place-items: center;
+
+  width: 32px;
+  height: 32px;
+
+  border: 1px solid var(--yami-border-red);
+  background: rgba(72, 21, 29, 0.18);
+
+  color: #b65b5b;
+
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.calc-icon-button:hover:not(:disabled) {
+  border-color: var(--yami-red-bright);
+  background: rgba(140, 37, 46, 0.3);
+  color: var(--yami-paper);
+}
+
+.calc-icon-button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.calc-attribute-controls .calc-input {
+  width: 46px;
+  min-height: 32px;
+  padding: 2px;
+
+  border: 1px solid var(--yami-border);
+  background: transparent;
+
+  color: var(--yami-paper);
+  font-size: 18px;
+  text-align: center;
+}
+
+/* Поле и кнопка */
+
+.calc-input,
+.calc-select {
+  width: 100%;
+  min-height: 44px;
+
+  padding: 0 14px;
+
+  border: 1px solid var(--yami-border);
+  border-radius: 0;
+
+  outline: none;
+
+  background: rgba(9, 8, 10, 0.65);
+  color: var(--yami-paper);
+
+  font-family: inherit;
+  font-size: 13px;
+
+  transition: border-color 0.25s ease;
+}
+
+.calc-input:focus,
+.calc-select:focus {
+  border-color: var(--yami-border-red);
+}
+
+.calc-input::placeholder {
+  color: #716668;
+}
+
+/* Кнопки */
+
+.calc-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  margin-top: 24px;
+}
+
+.calc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-height: 46px;
+  padding: 0 22px;
+
+  border: 1px solid rgba(164, 52, 61, 0.65);
+
+  color: #e9d9cf;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(110, 27, 38, 0.32),
+      rgba(35, 15, 20, 0.4)
+    );
+
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  cursor: pointer;
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.calc-button:hover {
+  border-color: var(--yami-red-bright);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(145, 35, 48, 0.45),
+      rgba(45, 15, 22, 0.65)
+    );
+
+  box-shadow: 0 0 30px rgba(130, 25, 38, 0.12);
+}
+
+.calc-button.secondary {
+  border-color: var(--yami-border);
+  background: rgba(16, 13, 16, 0.6);
+  color: var(--yami-muted);
+}
+
+.calc-button.secondary:hover {
+  border-color: var(--yami-border-red);
+  background: rgba(72, 21, 29, 0.25);
+  color: var(--yami-paper);
+}
+
+/* Таблица */
+
+.calc-table-wrap {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--yami-border);
+}
+
+.calc-table-wrap .calc-section-title {
+  margin-bottom: 18px;
+  font-size: 18px;
+}
+
+.calc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.calc-table th {
+  padding: 12px 14px;
+
+  border-bottom: 1px solid var(--yami-border-red);
+
+  color: #a3484e;
+
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.calc-table td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--yami-border);
+  color: #a69a96;
+}
+
+.calc-table td:last-child {
+  color: var(--yami-paper);
+}
+
+.calc-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.calc-table tbody tr:hover {
+  background: rgba(140, 37, 46, 0.07);
+}
+
+.calc-table tbody tr:last-child td {
+  border-bottom: none;
+}
