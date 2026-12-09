@@ -4,7 +4,6 @@ import Link from "next/link";
 export default function HomePage() {
   return (
     <main className="yami-home">
-      {/* Навигация */}
       <nav className="yami-nav">
         <Link href="/" className="yami-nav__brand">
           <div className="yami-nav__seal">
@@ -13,7 +12,7 @@ export default function HomePage() {
 
           <div className="yami-nav__brand-text">
             <strong>YAMI NO TEIKOKU</strong>
-            <small>ХРОНИКИ ТЁМНОЙ ИМПЕРИИ</small>
+            <small>ИМПЕРИЯ ТЬМЫ</small>
           </div>
         </Link>
 
@@ -24,7 +23,6 @@ export default function HomePage() {
         </div>
       </nav>
 
-      {/* Главный экран */}
       <section className="yami-hero">
         <div className="yami-hero__content">
           <div className="yami-hero__eyebrow">
@@ -67,7 +65,6 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Большой декоративный иероглиф */}
         <div
           className="yami-hero__kanji"
           aria-hidden="true"
@@ -76,7 +73,7 @@ export default function HomePage() {
         </div>
 
         <div className="yami-hero__vertical-text">
-          проклятие · тьма · вечность
+          империя стоит на пороге перемен
         </div>
 
         <div className="yami-hero__bottom">
@@ -85,7 +82,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Разделы сайта */}
       <section
         className="yami-chronicles"
         id="chronicles"
@@ -98,10 +94,7 @@ export default function HomePage() {
           <h2>Хроники</h2>
 
           <p>
-            Изучите пути тех, кто сражается с
-            проклятиями, узнайте о древних существах
-            и раскройте тайны мира, стоящего на
-            границе гибели.
+            Выбери собственный путь, происхождение, а также узнай полезную информацию, что поможет тебе одолеть любое проклятие.
           </p>
         </div>
 

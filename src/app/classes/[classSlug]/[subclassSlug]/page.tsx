@@ -38,7 +38,7 @@ function findSubclass(
   };
 }
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
   return classes.flatMap((gameClass) =>
     gameClass.subclasses.map((subclass) => ({
       classSlug: gameClass.slug,
@@ -65,7 +65,7 @@ export async function generateMetadata({
 
   return {
     title: `${result.subclass.name} | Ями Тэйкоку`,
-    description: result.subclass.description,
+    description: result.subclass.shortDescription,
   };
 }
 
@@ -86,10 +86,10 @@ export default async function SubclassPage({
   const { gameClass, subclass } = result;
 
   return (
-    <main className="page-content subclass-detail">
+    <main className="subclass-detail-page">
       {/* Навигация */}
       <nav
-        className="breadcrumbs"
+        className="subclass-detail-breadcrumb"
         aria-label="Навигация по разделам"
       >
         <Link href="/classes/">Классы</Link>
@@ -108,57 +108,38 @@ export default async function SubclassPage({
       </nav>
 
       {/* Заголовок */}
-      <header className="subclass-detail__header">
-        <p className="page-eyebrow">
+      <header className="subclass-detail-header">
+        <p className="subclass-detail-eyebrow">
           {gameClass.name} · Подкласс
         </p>
 
         <h1>{subclass.name}</h1>
 
-        <p className="page-description">
+        <p className="subclass-detail-description">
           {subclass.description}
         </p>
       </header>
 
       {/* Содержимое */}
-      <div className="subclass-detail__layout">
-        <article className="subclass-detail__main">
+      <div className="subclass-detail-layout">
+        <article className="subclass-detail-main">
+          {/* Путь и происхождение */}
           <section className="lore-panel">
             <h2>Путь и происхождение</h2>
-
-            <p>
-              {subclass.description}
-            </p>
+            <p>{subclass.lore}</p>
           </section>
 
-          <section className="subclass-detail__section">
+          {/* Стиль игры */}
+          <section>
             <h2>Стиль игры</h2>
-
-            <p>
-              {subclass.description}
-            </p>
-          </section>
-
-          <section className="subclass-detail__section">
-            <h2>Особенности</h2>
-
-            <div className="feature-list">
-              <article className="feature-card">
-                <div className="feature-card__top">
-                  <h3>{subclass.name}</h3>
-                  <span>Специализация</span>
-                </div>
-
-                <p>{subclass.description}</p>
-              </article>
-            </div>
+            <p>{subclass.playstyle}</p>
           </section>
         </article>
 
         {/* Информация о классе */}
-        <aside className="subclass-detail__aside">
-          <div className="info-panel">
-            <p className="info-panel__label">
+        <aside className="subclass-detail-aside">
+          <div className="subclass-detail-info">
+            <p className="subclass-detail-info-label">
               Основной класс
             </p>
 

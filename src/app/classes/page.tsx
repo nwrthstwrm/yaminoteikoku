@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 
 import ClassCatalog from "@/components/ClassCatalog";
@@ -32,18 +31,13 @@ export default function ClassesPage() {
           в вере, хитрости или ярости.
         </p>
 
-        <div className="classes-hero-divider">
-          ✦
-        </div>
+        <div className="classes-hero-divider">✦</div>
       </section>
 
       <section className="classes-content">
         <div className="classes-heading">
           <div>
-            <span className="section-eyebrow">
-              КАТАЛОГ
-            </span>
-
+            <span className="section-eyebrow">КАТАЛОГ</span>
             <h2>Пути и специализации</h2>
           </div>
 
