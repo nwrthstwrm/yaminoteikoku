@@ -108,11 +108,6 @@ export default async function RacePage({
           </div>
 
           <div className="race-stat">
-            <span>Скорость</span>
-            <strong>{race.speed}</strong>
-          </div>
-
-          <div className="race-stat">
             <span>Характеристики</span>
             <strong>{race.abilityBonuses}</strong>
           </div>
@@ -120,11 +115,6 @@ export default async function RacePage({
           <div className="race-stat">
             <span>Языки</span>
             <strong>{race.languages.join(", ")}</strong>
-          </div>
-
-          <div className="race-stats-note">
-            Эти сведения могут быть изменены
-            правилами вашей кампании.
           </div>
         </aside>
       </div>

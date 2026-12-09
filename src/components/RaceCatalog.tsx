@@ -32,6 +32,7 @@ export default function RaceCatalog({
       const searchableText = [
         race.name,
         race.subtitle,
+        race.shortDescription,
         race.description,
         race.category,
       ]

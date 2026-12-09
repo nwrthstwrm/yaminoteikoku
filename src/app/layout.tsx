@@ -21,6 +21,18 @@ export default function RootLayout({
         <FallingLeaves />
 
         {children}
+
+        <footer className="yami-footer">
+          <span className="yami-footer__name">
+            YAMI NO TEIKOKU
+          </span>
+
+          <span>
+            Хроники проклятой империи
+          </span>
+
+          <span>闇の帝国</span>
+        </footer>
       </body>
     </html>
   );

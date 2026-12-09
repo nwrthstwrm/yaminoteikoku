@@ -215,12 +215,6 @@ export default async function ClassPage({
             <span>Роль в группе</span>
             <strong>{gameClass.role}</strong>
           </div>
-
-          <div className="class-stats-note">
-            Эти сведения основаны на классической
-            системе D&D и могут отличаться
-            от правил вашей кампании.
-          </div>
         </aside>
       </div>
 

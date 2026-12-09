@@ -20,6 +20,7 @@ export default function HomePage() {
           <Link href="/classes/">Классы</Link>
           <Link href="/races/">Расы</Link>
           <Link href="/calculator">Калькулятор характеристик</Link>
+          <Link href="/rules">Правила боя</Link>
         </div>
       </nav>
 
@@ -57,10 +58,10 @@ export default function HomePage() {
             </Link>
 
             <Link
-              href="/world/"
+              href="/rules/"
               className="yami-hero__secondary"
             >
-              Узнать о мире
+              Узнать о системе боя
             </Link>
           </div>
         </div>
@@ -170,19 +171,6 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
-
-      {/* Подвал */}
-      <footer className="yami-footer">
-        <span className="yami-footer__name">
-          YAMI NO TEIKOKU
-        </span>
-
-        <span>
-          Хроники проклятой империи
-        </span>
-
-        <span>闇の帝国</span>
-      </footer>
     </main>
   );
 }

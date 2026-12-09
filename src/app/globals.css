@@ -860,6 +860,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 28px;
+  margin-bottom: 100px;
 }
 
 .class-controls,
@@ -3022,4 +3023,281 @@ body {
 
 .text-link:hover {
   color: var(--yami-paper);
+}
+
+/* =========================================
+   RULES — СТРАНИЦА ПРАВИЛ
+   ========================================= */
+
+.rules-page {
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: 90px;
+  overflow: hidden;
+
+  color: var(--yami-text);
+
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(91, 24, 34, 0.13),
+      transparent 55%
+    ),
+    var(--yami-bg);
+}
+
+.rules-page *,
+.rules-page *::before,
+.rules-page *::after {
+  box-sizing: border-box;
+}
+
+/* Хлебные крошки */
+
+.rules-page .breadcrumbs {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 24px;
+
+  color: #716668;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.rules-page .breadcrumbs a {
+  color: #a3484e;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.rules-page .breadcrumbs a:hover {
+  color: var(--yami-paper);
+}
+
+.rules-page .breadcrumbs span {
+  color: #5f5557;
+}
+
+/* Заголовок */
+
+.rules-hero {
+  position: relative;
+  z-index: 1;
+
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 65px 24px 50px;
+
+  border-bottom: 1px solid var(--yami-border);
+}
+
+.rules-hero .page-eyebrow {
+  margin: 0;
+
+  color: #a3484e;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.rules-hero h1 {
+  margin: 20px 0 0;
+
+  color: var(--yami-paper);
+  font-size: clamp(38px, 6vw, 70px);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+
+.rules-hero .page-description {
+  max-width: 680px;
+  margin: 24px 0 0;
+
+  color: #a69a96;
+  font-size: 14px;
+  line-height: 2;
+}
+
+/* Секции */
+
+.rules-section {
+  position: relative;
+  z-index: 1;
+
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 45px 24px 0;
+}
+
+.rules-section + .rules-section {
+  margin-top: 45px;
+  padding-top: 45px;
+  border-top: 1px solid var(--yami-border);
+}
+
+.rules-section h2 {
+  margin: 0 0 20px;
+
+  color: var(--yami-paper);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+.rules-section h3 {
+  margin: 28px 0 12px;
+
+  color: var(--yami-paper);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.rules-section p {
+  margin: 0 0 14px;
+  color: #a69a96;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.rules-section strong {
+  color: var(--yami-paper);
+  font-weight: 500;
+}
+
+/* Формулы */
+
+.rules-formula {
+  margin: 18px 0;
+  padding: 16px 20px;
+
+  border-left: 2px solid var(--yami-red-bright);
+  background: rgba(80, 23, 31, 0.16);
+
+  color: var(--yami-paper);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  line-height: 1.8;
+
+  overflow-wrap: anywhere;
+}
+
+/* Таблицы */
+
+.rules-table {
+  width: 100%;
+  margin: 18px 0;
+
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.rules-table th {
+  padding: 12px 14px;
+
+  border-bottom: 1px solid var(--yami-border-red);
+
+  color: #a3484e;
+
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.rules-table td {
+  padding: 12px 14px;
+
+  border-bottom: 1px solid var(--yami-border);
+
+  color: #a69a96;
+}
+
+.rules-table td:first-child {
+  color: var(--yami-paper);
+}
+
+.rules-table tr:last-child td {
+  border-bottom: none;
+}
+
+.rules-table tr:hover td {
+  background: rgba(140, 37, 46, 0.07);
+}
+
+/* Списки */
+
+.rules-list {
+  margin: 16px 0;
+  padding-left: 22px;
+
+  color: #a69a96;
+  font-size: 14px;
+  line-height: 2;
+}
+
+.rules-list li {
+  margin-bottom: 6px;
+}
+
+.rules-list li::marker {
+  color: var(--yami-red-bright);
+}
+
+.rules-list strong {
+  color: var(--yami-paper);
+  font-weight: 500;
+}
+
+/* Адаптив */
+
+@media (max-width: 600px) {
+  .rules-page .breadcrumbs {
+    padding: 22px 18px;
+  }
+
+  .rules-hero {
+    padding: 48px 18px 36px;
+  }
+
+  .rules-section {
+    padding: 36px 18px 0;
+  }
+
+  .rules-section + .rules-section {
+    margin-top: 32px;
+    padding-top: 32px;
+  }
+
+  .rules-section h2 {
+    font-size: 24px;
+  }
+
+  .rules-section h3 {
+    font-size: 18px;
+  }
+
+  .rules-table {
+    font-size: 11px;
+  }
+
+  .rules-table th,
+  .rules-table td {
+    padding: 9px 10px;
+  }
+
+  .rules-formula {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
 }

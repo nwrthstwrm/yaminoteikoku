@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import type { Race } from "@/data/races";
 
@@ -12,27 +11,27 @@ export default function RaceCard({ race }: RaceCardProps) {
       href={`/races/${race.slug}`}
       className="race-card"
     >
-      <div className="race-card-top">
-        <span className="race-card-seal">✦</span>
+      <div className="race-card__top">
+        <span className="race-card__seal">✦</span>
 
-        <span className="race-category">
+        <span className="race-card__category">
           {race.category}
         </span>
       </div>
 
-      <div className="race-card-content">
+      <div className="race-card__content">
         <h2>{race.name}</h2>
 
-        <span className="race-subtitle">
+        <span className="race-card__subtitle">
           {race.subtitle}
         </span>
 
-        <p>{race.description}</p>
+        <p>{race.shortDescription}</p>
       </div>
 
-      <div className="race-card-bottom">
+      <div className="race-card__bottom">
         <span>ИЗУЧИТЬ ПРОИСХОЖДЕНИЕ</span>
-        <span className="race-card-arrow">↗</span>
+        <span className="race-card__arrow">↗</span>
       </div>
     </Link>
   );
