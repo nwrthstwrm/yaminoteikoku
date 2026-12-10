@@ -3749,3 +3749,54 @@ body {
 .calc-table tbody tr:last-child td {
   border-bottom: none;
 }
+
+.race-card {
+  position: relative; /* уже есть, но проверь */
+  isolation: isolate; /* чтобы z-index слоя не вылезал наружу */
+}
+
+/* Фоновый слой с картинкой */
+
+.race-card__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center top;
+  background-repeat: no-repeat;
+  /* Приглушение: */
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* Затемняющая подложка поверх картинки, чтобы текст читался */
+
+.race-card__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(14, 11, 14, 0.28),
+      rgba(14, 11, 14, 0.92)
+    );
+}
+
+/* Контент поверх картинки */
+
+.race-card__top,
+.race-card__content,
+.race-card__bottom {
+  position: relative;
+  z-index: 1;
+}
+
+/* При наведении картинка чуть ярче */
+
+.race-card:hover .race-card__bg {
+  opacity: 0.28;
+  filter: grayscale(0.2) brightness(0.9);
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
