@@ -23,6 +23,7 @@ export const races: Race[] = [
     name: "Человек",
     subtitle: "Наследники смертного мира",
     category: "Обычные",
+    image: "/images/races/human.png",
     shortDescription:
       "Приспособляемость и воля. Оставляет след в истории там, где другие отступают.",
     description:
@@ -51,6 +52,7 @@ export const races: Race[] = [
     name: "Эльф",
     subtitle: "Дети древних лесов",
     category: "Магические",
+    image: "/images/races/elf.png",
     shortDescription:
       "Острое восприятие и долгая жизнь. Хранит память о временах, когда миры были ближе.",
     description:
@@ -84,6 +86,7 @@ export const races: Race[] = [
     name: "Дварф",
     subtitle: "Хранители камня и стали",
     category: "Обычные",
+    image: "/images/races/dwarf.png",
     shortDescription:
       "Крепкая стойкость и мастерство кузнеца. Выдерживает то, что ломает других.",
     description:
@@ -117,6 +120,7 @@ export const races: Race[] = [
     name: "Тифлинг",
     subtitle: "Кровь древнего проклятия",
     category: "Проклятые",
+    image: "/images/races/tiefling.png",
     shortDescription:
       "Потомок иных миров. Внешность вызывает страх, но в крови — сила предков.",
     description:
@@ -150,6 +154,7 @@ export const races: Race[] = [
     name: "Полуорк",
     subtitle: "Сила двух народов",
     category: "Обычные",
+    image: "/images/races/halforc.png",
     shortDescription:
       "Мощь орка и гибкость человека. Стойкий боец, которого трудно сломить.",
     description:
@@ -183,6 +188,7 @@ export const races: Race[] = [
     name: "Драконорождённый",
     subtitle: "Наследники драконьего пламени",
     category: "Магические",
+    image: "/images/races/dragonborn.png",
     shortDescription:
       "Драконья кровь и дыхание стихии. Древний народ, помнящий утраченное величие.",
     description:
@@ -211,6 +217,7 @@ export const races: Race[] = [
     name: "Аасимар",
     subtitle: "Несущий небесный свет",
     category: "Магические",
+    image: "/images/races/aasimar.png",
     shortDescription:
       "Поборник богов с небесной кровью. Свет в глазах, лечащие руки и голос совести.",
     description:
@@ -249,6 +256,7 @@ export const races: Race[] = [
     name: "Полуэльф",
     subtitle: "Между двумя мирами",
     category: "Обычные",
+    image: "/images/races/halfelf.png",
     shortDescription:
       "Наследие людей и эльфов. Гибкость, обаяние и острое восприятие — но и вечное «между».",
     description:
@@ -277,6 +285,7 @@ export const races: Race[] = [
     name: "Гном",
     subtitle: "Искра изобретательности",
     category: "Обычные",
+    image: "/images/races/gnome.png",
     shortDescription:
       "Маленький народ с живым умом. Любопытные, изобретательные и невероятно упрямые.",
     description:
@@ -310,6 +319,7 @@ export const races: Race[] = [
     name: "Кобольд",
     subtitle: "Мелкий драконий народ",
     category: "Проклятые",
+    image: "/images/races/kobold.png",
     shortDescription:
       "Маленький, но опасный. Драконья кровь, ловкость и склонность к хитростям.",
     description:
@@ -338,6 +348,7 @@ export const races: Race[] = [
     name: "Они",
     subtitle: "Демон, что ходит среди людей",
     category: "Проклятые",
+    image: "/images/races/oni.png",
     shortDescription:
       "Ёкай с рогами и клыками. Сила, магия и голод, который трудно утолить.",
     description:
@@ -366,6 +377,7 @@ export const races: Race[] = [
     name: "Тэнгу",
     subtitle: "Дух ветра и клинка",
     category: "Магические",
+    image: "/images/races/tengu.png",
     shortDescription:
       "Ёкай с крыльями и мечом. Мастер клинка, ветра и насмешек.",
     description:
@@ -394,6 +406,7 @@ export const races: Race[] = [
     name: "Дроу",
     subtitle: "Тёмные эльфы подземелий",
     category: "Проклятые",
+    image: "/images/races/drow.png",
     shortDescription:
       "Эльфы, ушедшие во тьму. Острые чувства, врождённая магия и репутация, которую трудно отмыть.",
     description:
@@ -427,6 +440,7 @@ export const races: Race[] = [
     name: "Гоблин",
     subtitle: "Мелкий, но опасный",
     category: "Проклятые",
+    image: "/images/races/goblin.png",
     shortDescription:
       "Маленький, быстрый и хитрый. Выживает там, где крупные существа погибают.",
     description:
@@ -460,6 +474,7 @@ export const races: Race[] = [
     name: "Орк",
     subtitle: "Сила и ярость",
     category: "Обычные",
+    image: "/images/races/orc.png",
     shortDescription:
       "Мощные воины с орочьей кровью. Сила, выносливость и свирепость в бою.",
     description:
@@ -493,6 +508,7 @@ export const races: Race[] = [
     name: "Кицунэ",
     subtitle: "Лиса-ёкай с девятью хвостами",
     category: "Магические",
+    image: "/images/races/kitsune.png",
     shortDescription:
       "Лиса-ёкай, мастер иллюзий и превращений. Хвосты растут с силой, а доверие заслужить непросто.",
     description:
@@ -521,6 +537,7 @@ export const races: Race[] = [
     name: "Калаштар",
     subtitle: "Сосуды древних духов",
     category: "Проклятые",
+    image: "/images/races/kalashtar.png",
     shortDescription:
       "Люди, связанные с духами грёз. Телепатия, устойчивость к психике и память о прошлом.",
     description:
@@ -549,6 +566,7 @@ export const races: Race[] = [
     name: "Юань-ти",
     subtitle: "Наследие змеиных богов",
     category: "Проклятые",
+    image: "/images/races/yuanti.png",
     shortDescription:
       "Змеиная кровь, холодный разум и устойчивость к магии. Доверие к ним — редкость.",
     description:

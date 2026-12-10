@@ -11,6 +11,14 @@ export default function RaceCard({ race }: RaceCardProps) {
       href={`/races/${race.slug}`}
       className="race-card"
     >
+      {race.image && (
+        <span
+          className="race-card__bg"
+          style={{ backgroundImage: `url(${race.image})` }}
+          aria-hidden="true"
+        />
+      )}
+
       <div className="race-card__top">
         <span className="race-card__seal">✦</span>
 
