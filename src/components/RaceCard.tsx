@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Race } from "@/data/races";
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 type RaceCardProps = {
   race: Race;
 };
@@ -14,7 +16,9 @@ export default function RaceCard({ race }: RaceCardProps) {
       {race.image && (
         <span
           className="race-card__bg"
-          style={{ backgroundImage: `url(${race.image})` }}
+          style={{
+            backgroundImage: `url(${BASE_PATH}${race.image})`,
+          }}
           aria-hidden="true"
         />
       )}
