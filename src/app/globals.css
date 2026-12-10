@@ -3793,8 +3793,6 @@ body {
   z-index: 1;
 }
 
-/* При наведении картинка чуть ярче */
-
 .race-card:hover .race-card__bg {
   opacity: 0.28;
   filter: grayscale(0.2) brightness(0.9);
