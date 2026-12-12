@@ -1,13 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+import { races } from "@/data/races";
+
+type AttributeKey =
+  | "strength"
+  | "dexterity"
+  | "constitution"
+  | "intelligence"
+  | "wisdom"
+  | "charisma";
 
 type Attribute = {
-  key: string;
+  key: AttributeKey;
   name: string;
   short: string;
-  value: number;
+  value: number; // база (8–15), без бонуса расы
 };
 
 const POINT_BUY_LIMIT = 27;
@@ -54,18 +64,35 @@ export default function CalculatorPage() {
   const [attributes, setAttributes] = useState<Attribute[]>(
     initialAttributes
   );
-  const [proficiency, setProficiency] = useState(2);
+  const [raceSlug, setRaceSlug] = useState<string>("");
+
+  const selectedRace = useMemo(
+    () => races.find((race) => race.slug === raceSlug) ?? null,
+    [raceSlug]
+  );
+
+  const raceBonuses = selectedRace?.abilityBonusesMap ?? {};
 
   const spentPoints = getSpentPoints(attributes);
   const remainingPoints = POINT_BUY_LIMIT - spentPoints;
 
-  const updateAttribute = (key: string, requestedValue: number) => {
+  /**
+   * Обновление базового значения характеристики.
+   * requestedValue — это то, что пользователь ввёл в поле,
+   * то есть уже с бонусом расы. Поэтому вычитаем бонус.
+   */
+  const updateAttribute = (key: AttributeKey, requestedValue: number) => {
     setAttributes((previous) => {
       const currentAttribute = previous.find(
         (attribute) => attribute.key === key
       );
 
       if (!currentAttribute) return previous;
+
+      const raceBonus = raceBonuses[key] ?? 0;
+
+      // Переводим запрошенное итоговое значение в базовое
+      const requestedBase = Math.floor(requestedValue - raceBonus);
 
       const otherAttributesCost = previous
         .filter((attribute) => attribute.key !== key)
@@ -77,21 +104,21 @@ export default function CalculatorPage() {
 
       const availableForAttribute = POINT_BUY_LIMIT - otherAttributesCost;
 
-      let nextValue = Math.max(
+      let nextBase = Math.max(
         MIN_ATTRIBUTE,
-        Math.min(MAX_ATTRIBUTE, Math.floor(requestedValue))
+        Math.min(MAX_ATTRIBUTE, requestedBase)
       );
 
       while (
-        nextValue > MIN_ATTRIBUTE &&
-        getAttributeCost(nextValue) > availableForAttribute
+        nextBase > MIN_ATTRIBUTE &&
+        getAttributeCost(nextBase) > availableForAttribute
       ) {
-        nextValue -= 1;
+        nextBase -= 1;
       }
 
       return previous.map((attribute) =>
         attribute.key === key
-          ? { ...attribute, value: nextValue }
+          ? { ...attribute, value: nextBase }
           : attribute
       );
     });
@@ -101,18 +128,17 @@ export default function CalculatorPage() {
     setAttributes(
       initialAttributes.map((attribute) => ({ ...attribute }))
     );
+    setRaceSlug("");
   };
 
   return (
     <main className="calc-page">
-      {/* Хлебные крошки */}
       <div className="classes-breadcrumb">
         <Link href="/">Главная</Link>
         <span>/</span>
         <span>Калькулятор</span>
       </div>
 
-      {/* Контент */}
       <section className="classes-content">
         <div className="classes-heading">
           <div>
@@ -128,12 +154,13 @@ export default function CalculatorPage() {
             </h2>
 
             <p className="calc-section-description">
-              Начальное значение — 8. Минимум — 8, максимум — 15.
-              Стоимость повышения зависит от итогового значения.
+              Начальное значение — 8 плюс бонус расы. Минимум базы — 8,
+              максимум — 15. Бонус расы прибавляется к стартовому
+              значению и не влияет на стоимость очков.
             </p>
           </div>
 
-          {/* Очки + мастерство */}
+          {/* Очки распределения */}
           <div className="calc-summary-row">
             <div className="calc-summary-card">
               <span className="calc-label">
@@ -169,12 +196,47 @@ export default function CalculatorPage() {
             </div>
           </div>
 
+          {/* Раса */}
+          <div className="calc-field">
+            <label className="calc-label" htmlFor="race">
+              Раса
+            </label>
+
+            <select
+              id="race"
+              value={raceSlug}
+              onChange={(e) => setRaceSlug(e.target.value)}
+              className="calc-input"
+            >
+              <option value="">Без расы</option>
+
+              {races.map((race) => (
+                <option key={race.slug} value={race.slug}>
+                  {race.name}
+                  {race.abilityBonuses
+                    ? ` — ${race.abilityBonuses}`
+                    : ""}
+                </option>
+              ))}
+            </select>
+
+            {selectedRace && (
+              <p className="calc-section-description">
+                Бонусы расы: {selectedRace.abilityBonuses || "нет"}
+              </p>
+            )}
+          </div>
+
           {/* Карточки характеристик */}
           <div className="calc-attributes">
             {attributes.map((attribute) => {
-              const mod = modifier(attribute.value);
+              const raceBonus = raceBonuses[attribute.key] ?? 0;
+              const finalValue = attribute.value + raceBonus;
+              const mod = modifier(finalValue);
               const currentCost = getAttributeCost(attribute.value);
               const otherCost = spentPoints - currentCost;
+
+              const canDecrease = attribute.value > MIN_ATTRIBUTE;
               const canIncrease =
                 attribute.value < MAX_ATTRIBUTE &&
                 otherCost +
@@ -198,6 +260,17 @@ export default function CalculatorPage() {
                     </div>
 
                     <span className="calc-attribute-cost">
+                      Итог: {finalValue}
+                      {raceBonus !== 0 && (
+                        <>
+                          {" "}
+                          (база {attribute.value}{" "}
+                          {formatBonus(raceBonus)} раса)
+                        </>
+                      )}
+                    </span>
+
+                    <span className="calc-attribute-cost">
                       Стоимость: {currentCost} очк.
                     </span>
                   </div>
@@ -207,10 +280,10 @@ export default function CalculatorPage() {
                       onClick={() =>
                         updateAttribute(
                           attribute.key,
-                          attribute.value - 1
+                          finalValue - 1
                         )
                       }
-                      disabled={attribute.value <= MIN_ATTRIBUTE}
+                      disabled={!canDecrease}
                       className="calc-icon-button"
                       aria-label={`Уменьшить ${attribute.name}`}
                     >
@@ -219,9 +292,9 @@ export default function CalculatorPage() {
 
                     <input
                       type="number"
-                      min={MIN_ATTRIBUTE}
-                      max={MAX_ATTRIBUTE}
-                      value={attribute.value}
+                      min={MIN_ATTRIBUTE + raceBonus}
+                      max={MAX_ATTRIBUTE + raceBonus}
+                      value={finalValue}
                       onChange={(e) => {
                         const value = Number(e.target.value);
 
@@ -237,7 +310,7 @@ export default function CalculatorPage() {
                       onClick={() =>
                         updateAttribute(
                           attribute.key,
-                          attribute.value + 1
+                          finalValue + 1
                         )
                       }
                       disabled={!canIncrease}
@@ -269,18 +342,25 @@ export default function CalculatorPage() {
               <thead>
                 <tr>
                   <th>Характеристика</th>
-                  <th>Значение</th>
+                  <th>Раса</th>
+                  <th>Итог</th>
                   <th>Модификатор</th>
                 </tr>
               </thead>
               <tbody>
-                {attributes.map((attribute) => (
-                  <tr key={attribute.key}>
-                    <td>{attribute.name}</td>
-                    <td>{attribute.value}</td>
-                    <td>{formatBonus(modifier(attribute.value))}</td>
-                  </tr>
-                ))}
+                {attributes.map((attribute) => {
+                  const raceBonus = raceBonuses[attribute.key] ?? 0;
+                  const finalValue = attribute.value + raceBonus;
+
+                  return (
+                    <tr key={attribute.key}>
+                      <td>{attribute.name}</td>
+                      <td>{formatBonus(raceBonus)}</td>
+                      <td>{finalValue}</td>
+                      <td>{formatBonus(modifier(finalValue))}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
